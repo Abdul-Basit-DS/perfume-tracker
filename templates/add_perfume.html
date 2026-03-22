@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Perfumes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">Manage Perfumes</h2>
+
+    <div class="row">
+
+        <!-- ADD FORM -->
+        <div class="col-md-4">
+            <div class="card p-3 shadow">
+                <h4>Add Perfume</h4>
+
+                <form method="POST">
+                    <input name="name" class="form-control mb-2" placeholder="Perfume Name" required>
+                    <input name="inspired" class="form-control mb-2" placeholder="Inspired By">
+
+                    <button class="btn btn-warning w-100">Add</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- LIST -->
+        <div class="col-md-8">
+            <div class="card p-3 shadow">
+                <h4>All Perfumes</h4>
+
+                <table class="table table-bordered mt-3">
+                    <tr>
+                        <th>Name</th>
+                        <th>Inspired By</th>
+                        <th>Action</th>
+                    </tr>
+
+                    {% for p in perfumes %}
+                    <tr>
+                        <td>{{ p[1] }}</td>
+                        <td>{{ p[2] }}</td>
+                        <td>
+                            <a href="/update_perfume/{{ p[0] }}" class="btn btn-primary btn-sm">Edit</a>
+                            <a href="/delete_perfume/{{ p[0] }}" class="btn btn-danger btn-sm"
+                               onclick="return confirm('Delete this perfume?')">
+                               Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

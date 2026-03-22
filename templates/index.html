@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Perfume Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">Perfume Sales Dashboard</h2>
+
+    <!-- Buttons -->
+    <div class="text-end mb-3">
+        <a href="/add_perfume" class="btn btn-warning">+ Add Perfume</a>
+        <a href="/add_sale" class="btn btn-success">+ Add Sale</a>
+    </div>
+
+    <!-- TOTALS -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card shadow p-3">
+                <h5>Total Sale</h5>
+                <h4>{{ total_sale }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow p-3">
+                <h5>Total Cost</h5>
+                <h4>{{ total_cost }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow p-3">
+                <h5>Total Profit</h5>
+                <h4>{{ total_profit }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow">
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Inspired By</th>
+                        <th>ML</th>
+                        <th>Sale</th>
+                        <th>Cost</th>
+                        <th>Profit</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for s in sales %}
+                    <tr>
+                        <td>{{ s[1] }}</td>
+                        <td>{{ s[2] }}</td>
+                        <td>{{ s[3] }}</td>
+                        <td>{{ s[4] }}</td>
+                        <td>{{ s[5] }}</td>
+                        <td>{{ s[6] }}</td>
+                        <td>{{ s[7] }}</td>
+                        <td>{{ s[8] }}</td>
+                        <td>
+                            <a href="/delete/{{ s[0] }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Delete this entry?')">
+                               Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
