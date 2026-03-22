@@ -1,27 +1,30 @@
 from flask import Flask, render_template, request, redirect, session
-import sqlite3
+import psycopg2
+import os
 
 app = Flask(__name__)
-app.secret_key = 'mysecret123'   # change later for security
+app.secret_key = 'mysecret123'
 
-# ================= DATABASE INIT =================
+# ================= DATABASE CONNECTION =================
+def get_conn():
+    return psycopg2.connect(os.environ.get("DATABASE_URL"))
+
+# ================= INIT DB =================
 def init_db():
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
 
-    # Perfumes Table
     c.execute('''
         CREATE TABLE IF NOT EXISTS perfumes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             name TEXT,
             inspired_by TEXT
         )
     ''')
 
-    # Sales Table
     c.execute('''
         CREATE TABLE IF NOT EXISTS sales (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             perfume_id INTEGER,
             quantity TEXT,
             sale_price REAL,
@@ -43,7 +46,6 @@ def login():
         email = request.form['email']
         password = request.form['password']
 
-        # CHANGE THESE CREDENTIALS
         if email == "admin@gmail.com" and password == "12345":
             session['user'] = email
             return redirect('/')
@@ -62,7 +64,7 @@ def index():
     if 'user' not in session:
         return redirect('/login')
 
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
 
     c.execute('''
@@ -77,9 +79,9 @@ def index():
 
     sales = c.fetchall()
 
-    total_sale = sum([s[4] for s in sales])
-    total_cost = sum([s[5] for s in sales])
-    total_profit = sum([s[6] for s in sales])
+    total_sale = sum([float(s[4]) for s in sales]) if sales else 0
+    total_cost = sum([float(s[5]) for s in sales]) if sales else 0
+    total_profit = sum([float(s[6]) for s in sales]) if sales else 0
 
     conn.close()
 
@@ -89,20 +91,20 @@ def index():
                            total_cost=total_cost,
                            total_profit=total_profit)
 
-# ================= ADD + VIEW PERFUMES =================
+# ================= ADD PERFUME =================
 @app.route('/add_perfume', methods=['GET', 'POST'])
 def add_perfume():
     if 'user' not in session:
         return redirect('/login')
 
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
 
     if request.method == 'POST':
         name = request.form['name']
         inspired = request.form['inspired']
 
-        c.execute("INSERT INTO perfumes (name, inspired_by) VALUES (?, ?)",
+        c.execute("INSERT INTO perfumes (name, inspired_by) VALUES (%s, %s)",
                   (name, inspired))
         conn.commit()
 
@@ -118,9 +120,9 @@ def delete_perfume(id):
     if 'user' not in session:
         return redirect('/login')
 
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
-    c.execute("DELETE FROM perfumes WHERE id=?", (id,))
+    c.execute("DELETE FROM perfumes WHERE id=%s", (id,))
     conn.commit()
     conn.close()
     return redirect('/add_perfume')
@@ -131,20 +133,20 @@ def update_perfume(id):
     if 'user' not in session:
         return redirect('/login')
 
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
 
     if request.method == 'POST':
         name = request.form['name']
         inspired = request.form['inspired']
 
-        c.execute("UPDATE perfumes SET name=?, inspired_by=? WHERE id=?",
+        c.execute("UPDATE perfumes SET name=%s, inspired_by=%s WHERE id=%s",
                   (name, inspired, id))
         conn.commit()
         conn.close()
         return redirect('/add_perfume')
 
-    c.execute("SELECT * FROM perfumes WHERE id=?", (id,))
+    c.execute("SELECT * FROM perfumes WHERE id=%s", (id,))
     perfume = c.fetchone()
     conn.close()
 
@@ -156,7 +158,7 @@ def add_sale():
     if 'user' not in session:
         return redirect('/login')
 
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
 
     c.execute("SELECT * FROM perfumes")
@@ -172,7 +174,7 @@ def add_sale():
 
         c.execute('''
             INSERT INTO sales (perfume_id, quantity, sale_price, cost_price, type, date)
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s)
         ''', (perfume_id, quantity, sale_price, cost_price, sale_type, date))
 
         conn.commit()
@@ -189,13 +191,13 @@ def delete_sale(id):
     if 'user' not in session:
         return redirect('/login')
 
-    conn = sqlite3.connect('database.db')
+    conn = get_conn()
     c = conn.cursor()
-    c.execute("DELETE FROM sales WHERE id=?", (id,))
+    c.execute("DELETE FROM sales WHERE id=%s", (id,))
     conn.commit()
     conn.close()
     return redirect('/')
 
 # ================= RUN =================
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
